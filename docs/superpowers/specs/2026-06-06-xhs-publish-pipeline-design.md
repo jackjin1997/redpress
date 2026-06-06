@@ -1,7 +1,8 @@
-# 小红书内容发布 pipeline 设计
+# redpress — 小红书内容发布 pipeline 设计
 
 日期：2026-06-06
 状态：已确认
+项目名：**redpress**（红 + press，"小红书的发布印刷机"），计划开源，GitHub topics: `xiaohongshu` `rednote` `xhs` `claude-code` `mcp`
 
 ## 目标
 
