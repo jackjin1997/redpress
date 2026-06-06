@@ -38,3 +38,9 @@ posts/*/cards/
 
 # xiaohongshu-mcp binaries
 vendor/
+
+# 私有经验/数据层（独立 git repo → redpress-lab）
+lab/
+
+# 小红书登录态（敏感，绝不入库）
+cookies.json
