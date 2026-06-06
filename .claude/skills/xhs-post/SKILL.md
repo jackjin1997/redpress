@@ -23,9 +23,9 @@ description: 发布小红书图文帖全流程：草稿 → 文案优化 → 卡
    文字溢出/截断，有问题改 post.json 重渲染
 5. **确认门（必须）**：向用户展示最终标题、正文、tags 和所有卡片图，
    明确询问"确认发布？"——用户未明确同意前绝不调发布工具
-6. **发布**：调 MCP 工具 `publish_content`，参数 title、content
-   （正文末尾追加 tags：每个 tag 前加 #，空格分隔）、images
-   （cards/*.png 的绝对路径数组，cover 在第一位）
+6. **发布**：调 MCP 工具 `publish_content`，参数 title、content（纯正文，
+   **不要**拼接 # 标签）、tags（字符串数组，不带 # 号，MCP 自动处理）、
+   images（cards/*.png 的绝对路径数组，cover 在第一位）
 7. **收尾**：把发布结果（成功/失败、时间）追加到该帖目录 `draft.md` 末尾，commit
 
 ## 文案风格 guidelines
