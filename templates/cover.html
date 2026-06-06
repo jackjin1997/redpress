@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1242px; height: 1656px; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 110px;
+  }
+  .label {
+    font-size: 36px;
+    letter-spacing: 10px;
+    color: #e94560;
+    font-weight: 600;
+    margin-bottom: 70px;
+  }
+  .headline {
+    font-size: 130px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 60px;
+  }
+  .sub {
+    font-size: 52px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .footer {
+    position: absolute;
+    bottom: 90px;
+    left: 110px;
+    font-size: 32px;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="label">观点 · 讨论</div>
+  <div class="headline">{{HEADLINE}}</div>
+  <div class="sub">{{SUB}}</div>
+  <div class="footer">redpress</div>
+</body>
+</html>
