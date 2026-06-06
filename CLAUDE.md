@@ -1,111 +1,56 @@
+# redpress
+
+小红书的发布印刷机——草稿进，成品图文帖出。
+
+## 项目定位与边界
+
+**redpress 管"怎么发"，lab 管"发什么、效果如何"。**
+
+- 本仓库（公开）：渲染引擎、卡片模板/风格库、xhs-post skill（流程编排 + 通用小红书规则）、MCP 发布接入
+- `lab/`（嵌套私有 repo [redpress-lab](https://github.com/jackjin1997/redpress-lab)，被 gitignore）：真实帖子档案、互动数据、账号文风基线、经验笔记
+- 个人化的东西（账号偏好、数据结论）只进 lab，不进本仓库——工具层保持任何人可用
+
+## 核心产品原则
+
+1. **改写力度是用户的显式选择，不是默认行为**。收到草稿后必须先问力度档位（见 `.claude/skills/xhs-post/SKILL.md` 的 L0-L4），不要自作主张大改
+2. **文案两级机制**：本仓库 skill 写通用规则（平台限制、结构方法论），`lab/notes/` 写账号个性基线；账号基线覆盖通用默认，写文案前先读 lab/notes
+3. **图片风格走 DESIGN.md 沉淀**：HTML 生图的色板/字体/构图规范逐渐累积到 DESIGN.md（待建，需要专门讨论），模板系统朝多风格演进（`templates/<style>/`）
+
+## 架构
+
+```
+编排层  .claude/skills/xhs-post/SKILL.md   流程 + 通用文案规则
+渲染层  scripts/render.ts + templates/     post.json → 3:4 PNG 卡片
+发布层  xiaohongshu-mcp（外部）            localhost:18060/mcp
+数据层  lab/scripts/track.ts               互动快照 → lab/metrics/
+```
+
+post.json 契约见 `src/types.ts`（标题 ≤20 字、正文 ≤1000 字、tags 不带 #、首卡 cover）。
+
+## 开发约定
+
+- TypeScript strict，运行时 Bun（见下方 Bun 指引）
+- 测试 `bun test`；渲染改动跑 `bun scripts/render.ts posts/fixture/` 目检
+- conventional commits，不加 Co-Authored-By
+- ⚠️ `cookies.json`（小红书登录态）和 `lab/` 绝不提交到本仓库
+
+## 风控红线
+
+- 同一账号不要在其他网页端登录（会踢掉 MCP 登录态）
+- 发布前必须过用户确认门；发布失败先查登录态，不盲目重试
+
 ---
-description: Use Bun instead of Node.js, npm, pnpm, or vite.
-globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
-alwaysApply: false
----
+
+# Bun 使用指引
 
 Default to using Bun instead of Node.js.
 
 - Use `bun <file>` instead of `node <file>` or `ts-node <file>`
 - Use `bun test` instead of `jest` or `vitest`
-- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
 - Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
-- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`
 - Use `bunx <package> <command>` instead of `npx <package> <command>`
 - Bun automatically loads .env, so don't use dotenv.
-
-## APIs
-
-- `Bun.serve()` supports WebSockets, HTTPS, and routes. Don't use `express`.
-- `bun:sqlite` for SQLite. Don't use `better-sqlite3`.
-- `Bun.redis` for Redis. Don't use `ioredis`.
-- `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.
-- `WebSocket` is built-in. Don't use `ws`.
 - Prefer `Bun.file` over `node:fs`'s readFile/writeFile
-- Bun.$`ls` instead of execa.
+- `Bun.$\`ls\`` instead of execa.
 
-## Testing
-
-Use `bun test` to run tests.
-
-```ts#index.test.ts
-import { test, expect } from "bun:test";
-
-test("hello world", () => {
-  expect(1).toBe(1);
-});
-```
-
-## Frontend
-
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
-
-Server:
-
-```ts#index.ts
-import index from "./index.html"
-
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
-```
-
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
-
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
-
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
-
-// import .css files directly and it works
-import './index.css';
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
-
-root.render(<Frontend />);
-```
-
-Then, run index.ts
-
-```sh
-bun --hot ./index.ts
-```
-
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+更多 Bun API 参考 `node_modules/bun-types/docs/**.mdx`。

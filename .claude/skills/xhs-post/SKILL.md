@@ -17,18 +17,26 @@ description: 发布小红书图文帖全流程：草稿 → 文案优化 → 卡
 1. **建帖子目录**：`lab/posts/YYYY-MM-DD-<slug>/`（lab/ 是嵌套的私有 repo，
    真实帖子不进公开仓库；lab/ 不存在时提示 clone jackjin1997/redpress-lab），
    把用户草稿存为 `draft.md`
-2. **文案优化**（按下方 guidelines）：**先读 `lab/notes/` 里的经验笔记**，
-   然后给用户 3 个标题候选 + 优化后正文 + tags + 卡片拆分方案，对话迭代到用户满意
-3. **写 post.json**（契约见 `src/types.ts`，标题 ≤20 字、正文 ≤1000 字、
+2. **问改写力度（必须，AskUserQuestion）**——不要自作主张选力度：
+   - **L0 原样**：一字不动，只做卡片拆分和排版
+   - **L1 微调**：只修错别字、语病、标点，不动表达
+   - **L2 润色**：保留语义和关键原句（用户的金句不许改没），调整结构和
+     小红书体节奏 ← 推荐默认
+   - **L3 重写**：保留核心观点，大刀阔斧重组表达
+   - **L4 发散**：以草稿为种子，扩展新角度新内容
+3. **文案优化**（按选定力度 + 下方 guidelines）：**先读 `lab/notes/` 里的
+   经验笔记（账号基线覆盖通用默认）**，然后给用户 3 个标题候选 + 优化后正文
+   + tags + 卡片拆分方案，对话迭代到用户满意
+4. **写 post.json**（契约见 `src/types.ts`，标题 ≤20 字、正文 ≤1000 字、
    tags 不带 #、首卡必须 cover）
-4. **渲染**：`bun scripts/render.ts lab/posts/<dir>/`，然后 Read 每张 PNG 检查
+5. **渲染**：`bun scripts/render.ts lab/posts/<dir>/`，然后 Read 每张 PNG 检查
    文字溢出/截断，有问题改 post.json 重渲染
-5. **确认门（必须）**：向用户展示最终标题、正文、tags 和所有卡片图，
+6. **确认门（必须）**：向用户展示最终标题、正文、tags 和所有卡片图，
    明确询问"确认发布？"——用户未明确同意前绝不调发布工具
-6. **发布**：调 MCP 工具 `publish_content`，参数 title、content（纯正文，
+7. **发布**：调 MCP 工具 `publish_content`，参数 title、content（纯正文，
    **不要**拼接 # 标签）、tags（字符串数组，不带 # 号，MCP 自动处理）、
    images（cards/*.png 的绝对路径数组，cover 在第一位）
-7. **收尾**：把发布结果（成功/失败、时间）追加到该帖目录 `draft.md` 末尾；
+8. **收尾**：把发布结果（成功/失败、时间）追加到该帖目录 `draft.md` 末尾；
    迭代中的文风反馈沉淀到 `lab/notes/`；在 lab/ 内 commit + push
 
 ## 数据追踪（用户说"追踪一下数据"时）
