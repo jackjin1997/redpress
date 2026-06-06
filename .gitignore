@@ -44,3 +44,6 @@ lab/
 
 # 小红书登录态（敏感，绝不入库）
 cookies.json
+
+# jack_todo 真身在 lab/（私有），这里只是符号链接
+docs/jack_todo.html
