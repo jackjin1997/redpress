@@ -38,4 +38,35 @@ describe("validatePost", () => {
     const errors = validatePost({ ...valid, tags: ["#AI"] });
     expect(errors.some((e) => e.includes("#"))).toBe(true);
   });
+
+  // T1：结构护卫测试
+  test("空对象不抛异常，返回错误列表", () => {
+    expect(() => validatePost({} as PostContent)).not.toThrow();
+    const errors = validatePost({} as PostContent);
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
+  test("缺少 cards 字段返回含 'cards' 的错误", () => {
+    const { cards: _cards, ...noCards } = valid;
+    const errors = validatePost(noCards as PostContent);
+    expect(errors.some((e) => e.includes("cards"))).toBe(true);
+  });
+
+  test("缺少 title 字段返回含 'title' 的错误", () => {
+    const { title: _title, ...noTitle } = valid;
+    const errors = validatePost(noTitle as PostContent);
+    expect(errors.some((e) => e.includes("title"))).toBe(true);
+  });
+
+  test("缺少 body 字段返回含 'body' 的错误", () => {
+    const { body: _body, ...noBody } = valid;
+    const errors = validatePost(noBody as PostContent);
+    expect(errors.some((e) => e.includes("body"))).toBe(true);
+  });
+
+  test("缺少 tags 字段返回含 'tags' 的错误", () => {
+    const { tags: _tags, ...noTags } = valid;
+    const errors = validatePost(noTags as PostContent);
+    expect(errors.some((e) => e.includes("tags"))).toBe(true);
+  });
 });

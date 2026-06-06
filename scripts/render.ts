@@ -4,17 +4,10 @@ import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { validatePost, type Card, type PostContent } from "../src/types";
+import { fillTemplate, escapeHtml } from "../src/template";
 
 const WIDTH = 1242;
 const HEIGHT = 1656;
-
-function escapeHtml(s: string): string {
-  return s
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
 
 async function loadTemplate(name: "cover" | "content"): Promise<string> {
   return Bun.file(join(import.meta.dir, "..", "templates", `${name}.html`)).text();
@@ -23,13 +16,17 @@ async function loadTemplate(name: "cover" | "content"): Promise<string> {
 async function cardToHtml(card: Card): Promise<string> {
   if (card.type === "cover") {
     const tpl = await loadTemplate("cover");
-    return tpl
-      .replace("{{HEADLINE}}", escapeHtml(card.headline))
-      .replace("{{SUB}}", escapeHtml(card.sub));
+    return fillTemplate(tpl, {
+      HEADLINE: escapeHtml(card.headline),
+      SUB: escapeHtml(card.sub),
+    });
   }
   const tpl = await loadTemplate("content");
   const points = card.points.map((p) => `<li>${escapeHtml(p)}</li>`).join("");
-  return tpl.replace("{{HEADING}}", escapeHtml(card.heading)).replace("{{POINTS}}", points);
+  return fillTemplate(tpl, {
+    HEADING: escapeHtml(card.heading),
+    POINTS: points,
+  });
 }
 
 async function main(): Promise<void> {
@@ -39,7 +36,16 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const postDir = resolve(dirArg);
-  const post: PostContent = await Bun.file(join(postDir, "post.json")).json();
+
+  // C2：包 try/catch，友好错误后 exit 1
+  let post: PostContent;
+  try {
+    post = await Bun.file(join(postDir, "post.json")).json();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(`读取/解析 post.json 失败: ${msg}`);
+    process.exit(1);
+  }
 
   const errors = validatePost(post);
   if (errors.length > 0) {
@@ -51,19 +57,22 @@ async function main(): Promise<void> {
   const cardsDir = join(postDir, "cards");
   await mkdir(cardsDir, { recursive: true });
 
+  // I1：try/finally 确保 browser 一定被关闭
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
-  const outputs: string[] = [];
-  for (const [i, card] of post.cards.entries()) {
-    await page.setContent(await cardToHtml(card), { waitUntil: "networkidle" });
-    const file = join(cardsDir, `${String(i + 1).padStart(2, "0")}-${card.type}.png`);
-    await page.screenshot({ path: file });
-    outputs.push(file);
+  try {
+    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
+    const outputs: string[] = [];
+    for (const [i, card] of post.cards.entries()) {
+      await page.setContent(await cardToHtml(card), { waitUntil: "networkidle" });
+      const file = join(cardsDir, `${String(i + 1).padStart(2, "0")}-${card.type}.png`);
+      await page.screenshot({ path: file });
+      outputs.push(file);
+    }
+    console.log(`渲染完成 ${outputs.length} 张卡片:`);
+    for (const f of outputs) console.log(`  ${f}`);
+  } finally {
+    await browser.close();
   }
-  await browser.close();
-
-  console.log(`渲染完成 ${outputs.length} 张卡片:`);
-  for (const f of outputs) console.log(`  ${f}`);
 }
 
 await main();

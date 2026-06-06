@@ -22,6 +22,22 @@ export interface PostContent {
 /** 小红书平台硬限制 + 本项目契约校验，返回错误列表（空数组 = 合法） */
 export function validatePost(post: PostContent): string[] {
   const errors: string[] = [];
+
+  // 结构护卫：字段缺失或类型错误时提前报错，避免内部 TypeError
+  if (typeof post.title !== "string") {
+    errors.push("缺少必填字段: title");
+  }
+  if (typeof post.body !== "string") {
+    errors.push("缺少必填字段: body");
+  }
+  if (!Array.isArray(post.tags)) {
+    errors.push("缺少必填字段: tags");
+  }
+  if (!Array.isArray(post.cards)) {
+    errors.push("缺少必填字段: cards");
+  }
+  if (errors.length > 0) return errors;
+
   const titleLen = [...post.title].length;
   const bodyLen = [...post.body].length;
 
