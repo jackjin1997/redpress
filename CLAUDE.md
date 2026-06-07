@@ -22,6 +22,9 @@
 编排层  .claude/skills/xhs-post/SKILL.md   流程 + 通用文案规则
 渲染层  scripts/render.ts + templates/     post.json → 3:4 PNG 卡片
 发布层  xiaohongshu-mcp（外部）            localhost:18060/mcp
+        ⚠️ vendor/ 二进制是自维护 fork（jackjin1997/xiaohongshu-mcp）
+        = upstream + #592（评论少时找不到评论）+ #711（导航重试，我们提的）
+        上游修复合并前不要用官方 release 覆盖；fork 源码在 ../xiaohongshu-mcp-fork
 数据层  lab/scripts/track.ts               互动快照 → lab/metrics/
 ```
 
