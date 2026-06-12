@@ -7,6 +7,10 @@ description: 发布小红书图文帖全流程：草稿 → 文案优化 → 卡
 
 ## 前置条件
 
+发布有两条路径：**自动**（MCP 驱动浏览器发）和**人工交付页**（生成本地 HTML
+手动发）。下面两条只对**自动路径**生效——选人工交付页不需要 MCP/登录，别提前
+拿登录态打扰用户。到第 7 步用户选了自动，再检查：
+
 - xiaohongshu-mcp 服务运行中（`curl -s http://localhost:18060/mcp` 可达；
   没跑则提示：`./vendor/xiaohongshu-mcp-darwin-arm64` 后台启动）
 - 用 MCP 工具 `check_login_status` 确认已登录；未登录提示用户跑
@@ -32,12 +36,21 @@ description: 发布小红书图文帖全流程：草稿 → 文案优化 → 卡
 5. **渲染**：`bun scripts/render.ts lab/posts/<dir>/`，然后 Read 每张 PNG 检查
    文字溢出/截断，有问题改 post.json 重渲染
 6. **确认门（必须）**：向用户展示最终标题、正文、tags 和所有卡片图，
-   明确询问"确认发布？"——用户未明确同意前绝不调发布工具
-7. **发布**：调 MCP 工具 `publish_content`，参数 title、content（纯正文，
-   **不要**拼接 # 标签）、tags（字符串数组，不带 # 号，MCP 自动处理）、
-   images（cards/*.png 的绝对路径数组，cover 在第一位）
-8. **收尾**：把发布结果（成功/失败、时间）追加到该帖目录 `draft.md` 末尾；
-   迭代中的文风反馈沉淀到 `lab/notes/`；在 lab/ 内 commit + push
+   明确询问"确认发布？"——用户未明确同意前绝不调发布工具 / 不生成交付页
+7. **选发布方式（AskUserQuestion）**——不要默认替用户选：
+   - **A 自动发布**：MCP 驱动浏览器发，省事，但有风控敞口
+   - **B 人工交付页**：生成本地 HTML，文字一键复制 + 图片下载，你手动贴进
+     小红书发，零风控敞口 ← 想稳走这个
+   - **7A 自动**：先过本文档顶部「前置条件」（服务在跑 + 已登录），再调 MCP
+     工具 `publish_content`，参数 title、content（纯正文，**不要**拼接 #
+     标签）、tags（字符串数组，不带 # 号，MCP 自动处理）、images（cards/*.png
+     的绝对路径数组，cover 在第一位）
+   - **7B 人工**：`bun scripts/handoff.ts lab/posts/<dir>/` 生成
+     `cards/handoff.html`，把 `file://` 绝对路径给用户，让其在浏览器打开、
+     复制文字下载图、手动发布；等用户回来说"发好了"再进收尾
+8. **收尾**：把发布结果（自动=成功/失败+时间；人工=用户确认已手动发布+时间）
+   追加到该帖目录 `draft.md` 末尾；迭代中的文风反馈沉淀到 `lab/notes/`；
+   在 lab/ 内 commit + push
 
 ## 数据追踪（用户说"追踪一下数据"时）
 
