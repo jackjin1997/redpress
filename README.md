@@ -17,11 +17,14 @@
 │    改写力度选择 + 文案优化 guidelines + 流程编排，Claude 在对话里执行
 ├─ 渲染层: scripts/render.ts（自建）
 │    post.json → HTML 卡片模板 → Playwright 截图 3:4 PNG
-└─ 发布层: xiaohongshu-mcp（外部）
-     本地部署 + 扫码登录，提供 publish_content MCP 工具
+└─ 发布层（两个并列产出末端）
+     ├─ 自动: xiaohongshu-mcp（外部）本地部署 + 扫码登录，publish_content
+     └─ 人工: scripts/handoff.ts（自建）拼一张交付页，文字一键复制、图片下载，手动发
 ```
 
 LLM 只产出结构化的 post.json；渲染和发布是确定性脚本——创意环节和执行环节解耦。
+
+发布有两条腿：**自动**（MCP 驱动浏览器发，省事）和**人工交付页**（生成一张本地 HTML，文字一键复制、卡片图下载/复制，你自己贴进小红书发）。自动发布是唯一有风控敞口的环节；想稳就走人工交付页，redpress 照样干完文案 + 渲染的重活，只有最后"点发送"交给你。
 
 ### Quick Start
 
@@ -55,6 +58,24 @@ claude mcp add --transport http xiaohongshu-mcp http://localhost:18060/mcp
 ```
 
 Claude 会先问你**改写力度**（L0 原样 → L4 发散），然后：文案优化 → 卡片渲染 → 确认 → 发布。
+
+### 人工交付页（避开自动发布的风控）
+
+不想让脚本驱动浏览器发帖？渲染出卡片后，生成一张本地交付页：
+
+```bash
+bun scripts/render.ts posts/<dir>/    # 先出卡片图
+bun scripts/handoff.ts posts/<dir>/   # 再拼交付页
+```
+
+产物是 `posts/<dir>/cards/handoff.html`——单文件自包含（图片 base64 内联），浏览器打开即用：
+
+- **重新生成**：可一键复制的重渲染命令 / 改文案提示词（改文案会回到 Claude）
+- **文字**：标题 / 正文 / 标签（`#标签` 形态）/ 正文+标签组合，逐个一键复制
+- **图片**：每张卡片可下载 PNG 或复制到剪贴板（网页版拖进上传框）；顶部给出 `cards/` 绝对路径（手机版 AirDrop 整个文件夹）
+- **校验**：标题/正文字数、卡片数实时显示，超限标红
+
+文字和渲染 redpress 全包了，唯一的手动动作是你自己贴进小红书点发送——零风控敞口。
 
 ### post.json 契约
 
@@ -120,11 +141,14 @@ Say "post to xiaohongshu: \<your draft\>" in Claude Code, and it handles everyth
 │    Rewrite-intensity dial + copywriting guidelines + workflow, executed by Claude in conversation
 ├─ Rendering: scripts/render.ts (this repo)
 │    post.json → HTML card templates → Playwright screenshots, 3:4 PNG
-└─ Publishing: xiaohongshu-mcp (external)
-     Local deployment + QR-code login, provides the publish_content MCP tool
+└─ Publishing (two parallel output ends)
+     ├─ Automatic: xiaohongshu-mcp (external) — local deploy + QR login, publish_content
+     └─ Manual: scripts/handoff.ts (this repo) — a handoff page; copy text, save images, post by hand
 ```
 
 The LLM only produces structured post.json; rendering and publishing are deterministic scripts — creative work and execution are decoupled.
+
+Publishing has two legs: **automatic** (MCP drives the browser — hands-off) and a **manual handoff page** (a local HTML with one-click text copy and card-image download, which you paste into Xiaohongshu yourself). Automatic publishing is the only step with anti-bot exposure; for safety use the handoff page — redpress still does all the copy + rendering work, only the final "send" is yours.
 
 ### Quick Start
 
@@ -158,6 +182,24 @@ In a Claude Code conversation, say:
 ```
 
 Claude first asks for the **rewrite intensity** (L0 verbatim → L4 expansive), then runs: copy refinement → card rendering → confirmation → publish.
+
+### Manual handoff page (skip the auto-publish anti-bot exposure)
+
+Don't want a script driving the browser? After rendering cards, build a local handoff page:
+
+```bash
+bun scripts/render.ts posts/<dir>/    # render the cards first
+bun scripts/handoff.ts posts/<dir>/   # then assemble the handoff page
+```
+
+The output is `posts/<dir>/cards/handoff.html` — a single self-contained file (images inlined as base64), ready in the browser:
+
+- **Regenerate**: one-click-copy re-render command / copy-rewrite prompt (rewriting copy goes back to Claude)
+- **Text**: title / body / tags (as `#tag`) / body+tags combo, each one-click copy
+- **Images**: download each card PNG or copy it to the clipboard (drag into the web uploader); the `cards/` absolute path is shown up top (AirDrop the folder for mobile)
+- **Validation**: live title/body char counts and card count, over-limit shown in red
+
+redpress handles all the text and rendering; the only manual action is you pasting into Xiaohongshu and hitting send — zero anti-bot exposure.
 
 ### The post.json contract
 

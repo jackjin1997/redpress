@@ -21,10 +21,13 @@
 ```
 编排层  .claude/skills/xhs-post/SKILL.md   流程 + 通用文案规则
 渲染层  scripts/render.ts + templates/     post.json → 3:4 PNG 卡片
-发布层  xiaohongshu-mcp（外部）            localhost:18060/mcp
+发布层  两个并列产出末端：
+  自动  xiaohongshu-mcp（外部）            localhost:18060/mcp
         ⚠️ vendor/ 二进制是自维护 fork（jackjin1997/xiaohongshu-mcp）
         = upstream + #592（评论少时找不到评论）+ #711（导航重试，我们提的）
         上游修复合并前不要用官方 release 覆盖；fork 源码在 ../xiaohongshu-mcp-fork
+  人工  scripts/handoff.ts + src/handoff.ts  cards/ → 自包含 handoff.html
+        文字一键复制、图片下载/复制，手动发；唯一零风控敞口的发布路径
 数据层  lab/scripts/track.ts               互动快照 → lab/metrics/
 ```
 
