@@ -110,8 +110,14 @@ describe("buildHandoffHtml", () => {
     expect(html).toContain("\\u003c符号");
   });
 
-  test("内联原始数据供剪贴板使用（JSON 数据岛）", () => {
-    expect(html).toContain(embedJson(post));
+  test("内联服务端预算好的可复制文本（JSON 数据岛）", () => {
+    const expected = {
+      title: post.title,
+      body: post.body,
+      tags: formatTags(post.tags),
+      combo: bodyWithTags(post.body, post.tags),
+    };
+    expect(html).toContain(embedJson(expected));
   });
 
   test("含重渲染命令与 post 目录", () => {

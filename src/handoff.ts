@@ -54,11 +54,28 @@ export interface HandoffInput {
   postDirForCmd: string; // 重渲染命令里的相对目录，如 posts/x/
 }
 
+/** 一行「标签 + 值/按钮」布局的统一外壳；内部 HTML 由调用方显式给出。 */
+function row(label: string, inner: string): string {
+  return `
+    <div class="row">
+      <div class="label">${escapeHtml(label)}</div>
+      <div class="val stack">${inner}</div>
+    </div>`;
+}
+
 /** 拼装自包含 handoff.html。所有交互内联，零外部依赖。 */
 export function buildHandoffHtml(input: HandoffInput): string {
   const { post, images, cardsDirAbs, postDirForCmd } = input;
   const status = statusLine(post);
   const tagStr = formatTags(post.tags ?? []);
+
+  // 服务端一次算好可复制文本，随数据岛内联给页面；避免在内联 JS 里重复实现 formatTags/bodyWithTags
+  const texts = {
+    title: post.title ?? "",
+    body: post.body ?? "",
+    tags: tagStr,
+    combo: bodyWithTags(post.body ?? "", post.tags ?? []),
+  };
 
   const renderCmd = `bun scripts/render.ts ${postDirForCmd}`;
   const rewriteHint = "@redpress 把第N张卡片论点改得更口语（说清要改哪张、改成什么调性）";
@@ -138,65 +155,37 @@ export function buildHandoffHtml(input: HandoffInput): string {
 
   <section>
     <h2>① 重新生成</h2>
-    <div class="row">
-      <div class="label">重渲染</div>
-      <div class="val stack">
+    ${row("重渲染", `
         <div class="cmd">${escapeHtml(renderCmd)}</div>
-        <div><button class="btn" data-copy-text="${escapeHtml(renderCmd)}">复制命令</button></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">改文案</div>
-      <div class="val stack">
+        <div><button class="btn" data-copy-text="${escapeHtml(renderCmd)}">复制命令</button></div>`)}
+    ${row("改文案", `
         <div class="cmd">${escapeHtml(rewriteHint)}</div>
         <div><button class="btn" data-copy-text="${escapeHtml(rewriteHint)}">复制提示词</button></div>
-        <p class="hint">文案重写要回到 Claude（静态页变不出新文案）。复制后丢回对话，我改完重跑 handoff，刷新本页。</p>
-      </div>
-    </div>
+        <p class="hint">文案重写要回到 Claude（静态页变不出新文案）。复制后丢回对话，我改完重跑 handoff，刷新本页。</p>`)}
   </section>
 
   <section>
     <h2>② 文字</h2>
-    <div class="row">
-      <div class="label">标题</div>
-      <div class="val stack">
+    ${row("标题", `
         <div class="preview oneline" id="v-title"></div>
-        <div><button class="btn" data-copy="title">复制标题</button></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">正文</div>
-      <div class="val stack">
+        <div><button class="btn" data-copy="title">复制标题</button></div>`)}
+    ${row("正文", `
         <pre class="preview" id="v-body"></pre>
-        <div><button class="btn" data-copy="body">复制正文</button></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">标签</div>
-      <div class="val stack">
+        <div><button class="btn" data-copy="body">复制正文</button></div>`)}
+    ${row("标签", `
         <div class="preview oneline">${escapeHtml(tagStr || "（无标签）")}</div>
-        <div><button class="btn" data-copy="tags">复制标签</button></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="label">正文+标签</div>
-      <div class="val stack">
+        <div><button class="btn" data-copy="tags">复制标签</button></div>`)}
+    ${row("正文+标签", `
         <pre class="preview" id="v-combo"></pre>
-        <div><button class="btn" data-copy="combo">复制正文+标签</button></div>
-      </div>
-    </div>
+        <div><button class="btn" data-copy="combo">复制正文+标签</button></div>`)}
   </section>
 
   <section>
     <h2>③ 图片</h2>
-    <div class="row">
-      <div class="label">目录</div>
-      <div class="val stack">
+    ${row("目录", `
         <div class="path">${escapeHtml(cardsDirAbs)}</div>
         <div><button class="btn" data-copy-text="${escapeHtml(cardsDirAbs)}">复制路径</button></div>
-        <p class="hint">手机发：AirDrop 这个文件夹到手机。网页发：用每张图的「下载 / 复制图片」拖进上传框。</p>
-      </div>
-    </div>
+        <p class="hint">手机发：AirDrop 这个文件夹到手机。网页发：用每张图的「下载 / 复制图片」拖进上传框。</p>`)}
     <div class="cards">${cardsHtml}</div>
   </section>
 
@@ -207,16 +196,10 @@ export function buildHandoffHtml(input: HandoffInput): string {
   </section>
 </main>
 
-<script id="post-data" type="application/json">${embedJson(post)}</script>
+<script id="post-data" type="application/json">${embedJson(texts)}</script>
 <script>
 (function () {
-  var post = JSON.parse(document.getElementById("post-data").textContent);
-  function formatTags(tags) {
-    return (tags || []).map(function (t) { return t.charAt(0) === "#" ? t : "#" + t; }).join(" ");
-  }
-  var tagStr = formatTags(post.tags);
-  var combo = tagStr ? post.body + "\\n\\n" + tagStr : post.body;
-  var texts = { title: post.title || "", body: post.body || "", tags: tagStr, combo: combo };
+  var texts = JSON.parse(document.getElementById("post-data").textContent);
 
   // 展示区填充（textContent 天然安全，无需手动转义）
   document.getElementById("v-title").textContent = texts.title;
@@ -241,11 +224,11 @@ export function buildHandoffHtml(input: HandoffInput): string {
     document.body.removeChild(ta);
   }
 
-  document.querySelectorAll("[data-copy]").forEach(function (btn) {
-    btn.addEventListener("click", function () { copyText(texts[btn.dataset.copy], btn); });
-  });
-  document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
-    btn.addEventListener("click", function () { copyText(btn.dataset.copyText, btn); });
+  document.querySelectorAll("[data-copy],[data-copy-text]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.dataset.copy ? texts[btn.dataset.copy] : btn.dataset.copyText;
+      copyText(text, btn);
+    });
   });
 
   // 复制图片到剪贴板：ClipboardItem 不支持则降级（隐藏按钮，留下载）

@@ -13,13 +13,13 @@ async function loadCardImages(cardsDir: string): Promise<CardImage[]> {
     return [];
   }
   const pngs = files.filter((f) => f.endsWith(".png")).sort();
-  const images: CardImage[] = [];
-  for (const name of pngs) {
-    const buf = await Bun.file(join(cardsDir, name)).arrayBuffer();
-    const b64 = Buffer.from(buf).toString("base64");
-    images.push({ name, dataUrl: `data:image/png;base64,${b64}` });
-  }
-  return images;
+  return Promise.all(
+    pngs.map(async (name) => {
+      const buf = await Bun.file(join(cardsDir, name)).arrayBuffer();
+      const b64 = Buffer.from(buf).toString("base64");
+      return { name, dataUrl: `data:image/png;base64,${b64}` };
+    }),
+  );
 }
 
 async function main(): Promise<void> {
