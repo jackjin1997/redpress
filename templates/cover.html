@@ -7,43 +7,50 @@
   html, body { width: 1242px; height: 1656px; }
   body {
     font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
-    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%);
-    color: #fff;
+    background: #f7f5f0;
+    color: #1a1a2e;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 110px;
+    padding: 110px 100px;
   }
   .label {
     font-size: 36px;
     letter-spacing: 10px;
     color: #e94560;
     font-weight: 600;
-    margin-bottom: 70px;
+    margin-bottom: 40px;
+  }
+  .rule {
+    width: 96px;
+    height: 8px;
+    background: #e94560;
+    margin-bottom: 60px;
   }
   .headline {
     font-size: 130px;
     font-weight: 800;
-    line-height: 1.25;
-    margin-bottom: 60px;
+    line-height: 1.22;
+    margin-bottom: 64px;
   }
   .sub {
     font-size: 52px;
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(26, 26, 46, 0.55);
   }
   .footer {
     position: absolute;
     bottom: 90px;
-    left: 110px;
+    left: 100px;
     font-size: 32px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(26, 26, 46, 0.35);
     letter-spacing: 4px;
   }
 </style>
 </head>
 <body>
   <div class="label">观点 · 讨论</div>
+  <div class="rule"></div>
   <div class="headline">{{HEADLINE}}</div>
   <div class="sub">{{SUB}}</div>
   <div class="footer">redpress</div>
